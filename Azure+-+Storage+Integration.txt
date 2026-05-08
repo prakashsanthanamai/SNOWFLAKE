@@ -1,0 +1,32 @@
+*** Azure - Storage Integration ***
+
+- Documentation on Snowflake Storage Integration: https://docs.snowflake.com/en/sql-reference/sql/create-storage-integration
+
+
+
+- Command used to create an Azure Storage Integration:
+
+
+		CREATE STORAGE INTEGRATION azure_int
+		  TYPE = EXTERNAL_STAGE
+		  STORAGE_PROVIDER = 'AZURE'
+		  ENABLED = TRUE
+		  AZURE_TENANT_ID = 'TO_BE_REPLACED'
+		  STORAGE_ALLOWED_LOCATIONS = ('azure://TO_BE_REPLACED.blob.core.windows.net/TO_BE_REPLACED');
+
+
+
+- Command used to describe the Storage Integration:
+
+
+		DESC INTEGRATION azure_int;
+
+
+
+- Command used to create a Stage with the Storage Integration previously created:
+
+
+		CREATE STAGE DEMO.DEMO_SCHEMA.AZURE_STAGE
+		  STORAGE_INTEGRATION = azure_int
+		  URL = 'azure://TO_BE_REPLACED.blob.core.windows.net/TO_BE_REPLACED'
+		  ;

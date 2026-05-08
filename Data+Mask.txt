@@ -1,0 +1,131 @@
+*** Link to the Masking Policy documentation ***
+
+https://docs.snowflake.com/en/user-guide/security-column-ddm-use
+
+
+*** Create a role and assign it to yourself ***
+
+CREATE ROLE SQUAD_COMMANDER;
+GRANT ROLE SQUAD_COMMANDER TO USER YOUR_OWN_SNOWFLAKE_USER;
+
+
+*** Create a masking policy that only shows values to SQUAD_COMMANDER ***
+
+
+CREATE OR REPLACE MASKING POLICY HEROES_DB.HEROES_SCHEMA.POWER_MASK 
+  AS (val string) RETURNS string ->
+  CASE
+    WHEN CURRENT_ROLE() IN ('SQUAD_COMMANDER') THEN val
+    ELSE '********'
+  END;
+  
+  
+
+
+*** Apply the masking policy to the POWER column ***
+
+
+ALTER TABLE IF EXISTS HEROES_DB.HEROES_SCHEMA.SUPERHEROES
+  MODIFY COLUMN POWER SET MASKING POLICY HEROES_DB.HEROES_SCHEMA.POWER_MASK;
+ 
+
+
+
+*** Query the table as ACCOUNTADMIN and observe masked values ***
+
+
+USE ROLE ACCOUNTADMIN;
+SELECT * FROM HEROES_DB.HEROES_SCHEMA.SUPERHEROES;
+
+
+
+
+*** Switch to SQUAD_COMMANDER and query again to see real values ***
+
+
+USE ROLE SQUAD_COMMANDER;
+SELECT * FROM HEROES_DB.HEROES_SCHEMA.SUPERHEROES;
+
+
+
+*** Switch back to ACCOUNTADMIN and detach the policy to allow editing ***
+
+
+USE ROLE ACCOUNTADMIN;
+
+ALTER TABLE HEROES_DB.HEROES_SCHEMA.SUPERHEROES
+  MODIFY COLUMN POWER UNSET MASKING POLICY;
+  
+
+
+*** Update the masking policy to return NULL for unauthorized roles ***
+
+
+
+CREATE OR REPLACE MASKING POLICY HEROES_DB.HEROES_SCHEMA.POWER_MASK 
+  AS (val string) RETURNS string ->
+  CASE
+    WHEN CURRENT_ROLE() IN ('SQUAD_COMMANDER') THEN val
+    ELSE NULL
+  END;
+
+
+
+*** Reapply the updated policy to the POWER column ***
+
+
+ALTER TABLE HEROES_DB.HEROES_SCHEMA.SUPERHEROES
+  MODIFY COLUMN POWER SET MASKING POLICY HEROES_DB.HEROES_SCHEMA.POWER_MASK;
+
+
+
+*** Observe the masked results ***
+
+
+USE ROLE ACCOUNTADMIN;
+SELECT * FROM HEROES_DB.HEROES_SCHEMA.SUPERHEROES;
+
+
+
+
+*** As ACCOUNTADMIN detach the policy to allow editing again ***
+
+
+USE ROLE ACCOUNTADMIN;
+
+ALTER TABLE HEROES_DB.HEROES_SCHEMA.SUPERHEROES
+  MODIFY COLUMN POWER UNSET MASKING POLICY;
+  
+
+
+
+*** Modify the masking policy again to use SHA2 hashing ***
+
+
+
+CREATE OR REPLACE MASKING POLICY HEROES_DB.HEROES_SCHEMA.POWER_MASK 
+  AS (val string) RETURNS string ->
+  CASE
+    WHEN CURRENT_ROLE() IN ('SQUAD_COMMANDER') THEN val
+    ELSE SHA2(val)
+  END;
+
+
+
+
+*** Observe the masked results ***
+
+
+USE ROLE ACCOUNTADMIN;
+SELECT * FROM HEROES_DB.HEROES_SCHEMA.SUPERHEROES;
+
+
+
+
+*** Detach the policy and delete it ***
+
+
+ALTER TABLE HEROES_DB.HEROES_SCHEMA.SUPERHEROES
+  MODIFY COLUMN POWER UNSET MASKING POLICY;
+
+DROP MASKING POLICY HEROES_DB.HEROES_SCHEMA.POWER_MASK;

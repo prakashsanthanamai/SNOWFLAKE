@@ -1,0 +1,24 @@
+*** Snowflake Tasks - Management ***
+
+- Command used to resume the suspended Snowflake tasks:
+
+	ALTER TASK DEMO.DEMO_SCHEMA.BIKETASK RESUME;
+	ALTER TASK DEMO.DEMO_SCHEMA.WEATHERTASK RESUME;
+
+
+- Command used to show the tasks in your Snowflake account:
+
+	SHOW TASKS;
+
+
+- Command used to manually trigger a task:
+
+	EXECUTE TASK DEMO.DEMO_SCHEMA.WEATHERTASK;
+
+
+- Command used to see what tasks have been run and which ones are scheduled:
+
+
+		SELECT *
+		  FROM TABLE(INFORMATION_SCHEMA.TASK_HISTORY())
+		  ORDER BY SCHEDULED_TIME;

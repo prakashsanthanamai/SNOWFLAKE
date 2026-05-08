@@ -1,0 +1,18 @@
+*** Table with Variant data type ***
+
+
+- More on the Variant data type in Snowflake: https://docs.snowflake.com/en/sql-reference/data-types-semistructured#variant
+
+
+- Command used to create the table WEATHERTABLE with a single column (called 'data') of type Variant :
+
+	CREATE OR REPLACE TABLE DEMO.DEMO_SCHEMA.WEATHERTABLE (data variant);
+
+
+- Command used to copy data from the stage into the WEATHERTABLE:
+
+	COPY INTO DEMO.DEMO_SCHEMA.WEATHERTABLE
+	FROM @DEMO.DEMO_SCHEMA.weather_stage;
+
+
+- More on the COPY INTO command: https://docs.snowflake.com/en/sql-reference/sql/copy-into-table
